@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   Boxes, Building2, Camera, Check, ChevronDown, Clapperboard, CloudUpload,
   Compass, Download, FolderOpen, Image as ImageIcon, Layers3, Menu, Palette,
@@ -91,7 +91,7 @@ export default function App() {
         <section className="welcome"><div><div className="eyebrow">CROSS-GAME CREATIVE WORKSPACE</div><h1>{active === 'overview' ? '讓每款遊戲，都有自己的美術世界。' : nav.find(n => n.id === active)?.label}</h1><p>{active === 'overview' ? '從需求、生成、審核到匯出，集中管理所有遊戲美術資產。' : '目前專案：' + game.name + '。切換專案即可使用獨立的美術規格與素材清單。'}</p></div><button className="primary-btn" onClick={() => setShowUpload(true)}><Plus size={17}/> 新增素材</button></section>
 
         {active === 'overview' && <>
-          <section className="project-banner" style={{ '--accent': game.accent } as React.CSSProperties}><div className="banner-orb"/><div className="project-info"><span className="eyebrow">ACTIVE GAME PROFILE</span><h2>{game.name}</h2><p>{game.description}</p><div className="style-chip"><Palette size={14}/>{game.style}</div></div><div className="banner-icon"><Sparkles size={54}/></div></section>
+          <section className="project-banner" style={{ '--accent': game.accent } as CSSProperties}><div className="banner-orb"/><div className="project-info"><span className="eyebrow">ACTIVE GAME PROFILE</span><h2>{game.name}</h2><p>{game.description}</p><div className="style-chip"><Palette size={14}/>{game.style}</div></div><div className="banner-icon"><Sparkles size={54}/></div></section>
           <div className="section-heading"><div><span className="eyebrow">PRODUCTION PIPELINE</span><h2>六大美術工作室</h2></div><button className="text-btn" onClick={() => setActive('studios')}>查看全部 <span>→</span></button></div>
           <section className="studio-grid">{studios.map(s => { const Icon = s.icon; return <button className="studio-card" key={s.id} onClick={() => setActive('studios')}><div className="studio-icon"><Icon size={21}/></div><span className="studio-en">{s.en}</span><strong>{s.name}</strong><small>{s.detail}</small><span className="card-arrow">↗</span></button> })}</section>
           <div className="section-heading"><div><span className="eyebrow">ASSET LIBRARY</span><h2>最近素材</h2></div><button className="text-btn" onClick={() => setActive('assets')}>管理素材 <span>→</span></button></div>
