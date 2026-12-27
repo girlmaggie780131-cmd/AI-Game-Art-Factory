@@ -1,0 +1,10 @@
+{
+  "name": "AI Game Art Factory",
+  "short_name": "Art Factory",
+  "description": "Cross-game AI game art production workspace",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10131b",
+  "theme_color": "#10131b",
+  "icons": []
+}
