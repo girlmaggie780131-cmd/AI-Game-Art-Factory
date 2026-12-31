@@ -1,0 +1,59 @@
+name: Meowa connection check (zero credits)
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    name: Validate Meowa API access
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read-only account authentication check
+        env:
+          MEOWA_API_KEY: ${{ secrets.MEOWA_API_KEY }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import http.client
+          import json
+          import os
+          import ssl
+          import sys
+
+          token = os.environ.get("MEOWA_API_KEY", "").strip()
+          if not token:
+              sys.exit("MEOWA_API_KEY secret is missing. Configure it under Settings > Secrets and variables > Actions.")
+          if any(c.isspace() for c in token):
+              sys.exit("MEOWA_API_KEY contains whitespace. Replace the secret with the exact key.")
+          conn = http.client.HTTPSConnection("api.meowa.ai", timeout=25, context=ssl.create_default_context())
+          try:
+              # Official Meowa CLI's zero-credit account check endpoint.
+              # Fixed HTTPS origin; http.client does not follow redirects.
+              conn.request("GET", "/api/v2/account/credits", headers={
+                  "Authorization": "Bearer " + token,
+                  "Accept": "application/json",
+                  "X-Meowa-Skill-Name": "game-assets",
+                  "X-Meowa-Skill-Version": "2026.12.29.3",
+              })
+              response = conn.getresponse()
+              if response.status != 200:
+                  sys.exit(f"Meowa authentication check did not succeed (HTTP {response.status}). No response body printed.")
+              raw = response.read(262145)
+              if len(raw) > 262144:
+                  sys.exit("Unexpected oversized response. Connection not confirmed.")
+              payload = json.loads(raw)
+              if not isinstance(payload, dict) or not any(
+                  isinstance(payload.get(field), (int, float)) and not isinstance(payload.get(field), bool)
+                  for field in ("total_credits", "credits", "remaining_budget", "balance")
+              ):
+                  sys.exit("Unexpected response format. Connection not confirmed.")
+          except (OSError, http.client.HTTPException, ValueError):
+              sys.exit("Meowa network or response validation failed. No sensitive details printed.")
+          finally:
+              conn.close()
+          print("PASS: Meowa API key accepted and account response validated.")
+          print("Read-only GET request; no generation task submitted. No balance or API key logged.")
+          PY
